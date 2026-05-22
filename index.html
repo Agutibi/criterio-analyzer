@@ -513,7 +513,7 @@
             window.scrollTo(0, 0);
         }
 
-        function handleAnalyze() {
+        async function handleAnalyze() {
             const name = document.getElementById('name').value;
             const email = document.getElementById('email').value;
 
@@ -523,43 +523,36 @@
             }
 
             clearError('form-error');
+            document.getElementById('analyze-btn').disabled = true;
             goToStep('analyzing');
 
-            // Simulate analysis - in production this would call Claude API
-            setTimeout(() => {
-                analysisData = generateMockAnalysis(name, email);
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name,
+                        email,
+                        projectType: document.getElementById('projectType').value,
+                        description: document.getElementById('description').value,
+                        fileContent
+                    })
+                });
+
+                if (!response.ok) {
+                    const err = await response.json();
+                    throw new Error(err.error || 'Error en el análisis');
+                }
+
+                analysisData = await response.json();
                 displayResults(analysisData);
                 goToStep('results');
-            }, 2000);
-        }
-
-        function generateMockAnalysis(name, email) {
-            const baseScore = Math.floor(Math.random() * 40) + 40;
-            return {
-                name: name,
-                email: email,
-                total: baseScore,
-                level: baseScore < 25 ? 'Arcilla en bruto' : 
-                       baseScore < 50 ? 'Primer molde' : 
-                       baseScore < 70 ? 'Pieza funcional' : 
-                       baseScore < 85 ? 'Pieza afinada' : 'Pieza cocida',
-                scores: {
-                    'Claridad': Math.min(10, baseScore / 10),
-                    'Relevancia': Math.min(10, (baseScore + 5) / 10),
-                    'Información': Math.min(10, (baseScore - 5) / 10),
-                    'Tono': Math.min(10, (baseScore + 3) / 10),
-                    'Estructura': Math.min(10, baseScore / 10),
-                    'Riesgos': Math.min(10, (baseScore - 8) / 10),
-                    'Iteración': Math.min(10, (baseScore + 2) / 10),
-                    'Optimización': Math.min(10, baseScore / 10)
-                },
-                recommendations: [
-                    'Mejorar la verificación de datos y fuentes',
-                    'Aumentar claridad en secciones complejas',
-                    'Refinar el tono para audiencia específica',
-                    'Sistematizar el proceso en prompts reutilizables'
-                ]
-            };
+            } catch (error) {
+                goToStep('form');
+                showError('form-error', error.message || 'Error al analizar. Inténtalo de nuevo.');
+            } finally {
+                document.getElementById('analyze-btn').disabled = false;
+            }
         }
 
         function displayResults(data) {
