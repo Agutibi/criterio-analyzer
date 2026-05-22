@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pásalo por Arcilla - Análisis C.R.I.T.E.R.I.O.</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #FFF8EF 0%, #F4E6D8 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding-top: 30px;
+        }
+
+        h1 {
+            font-size: 42px;
+            font-weight: 700;
+            color: #2F4A3D;
+            margin: 0 0 10px;
+            font-family: 'Georgia', serif;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: #666;
+            margin: 0;
+            font-weight: 400;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+            border: 2px solid #E2CBB8;
+            margin-bottom: 30px;
+        }
+
+        .upload-area {
+            border: 2px dashed #B85C38;
+            border-radius: 8px;
+            padding: 60px 20px;
+            text-align: center;
+            cursor: pointer;
+            background: #FFF8EF;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            border-color: #8F3F27;
+            background: #F4E6D8;
+        }
+
+        .upload-area h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2F4A3D;
+            margin: 15px 0 8px;
+        }
+
+        .upload-area p {
+            color: #666;
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        .upload-area .note {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2F4A3D;
+            margin-bottom: 8px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #E2CBB8;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #B85C38;
+            box-shadow: 0 0 0 3px rgba(184, 92, 56, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            flex: 2;
+            background: #B85C38;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #8F3F27;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(184, 92, 56, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            flex: 1;
+            border: 1px solid #B85C38;
+            background: transparent;
+            color: #B85C38;
+        }
+
+        .btn-secondary:hover {
+            background: #FFF8EF;
+        }
+
+        .error {
+            margin-top: 20px;
+            padding: 12px 16px;
+            background: #FFE8E8;
+            border: 1px solid #FFB8B8;
+            border-radius: 6px;
+            color: #C41E3A;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 40px;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 20px;
+            border: 4px solid #E2CBB8;
+            border-top: 4px solid #B85C38;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin: 30px 0;
+        }
+
+        .score-card {
+            background: white;
+            border: 1px solid #E2CBB8;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .score-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .score-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2F4A3D;
+            margin: 8px 0;
+        }
+
+        .score-desc {
+            font-size: 12px;
+            color: #666;
+            margin: 0;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .summary h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2F4A3D;
+            margin: 0 0 20px;
+        }
+
+        .score-big {
+            font-size: 48px;
+            font-weight: 700;
+            color: #B85C38;
+            margin: 0 0 8px;
+        }
+
+        .level {
+            font-size: 16px;
+            color: #8F3F27;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            height: 200px;
+            background: #FFF8EF;
+            border-radius: 8px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #B85C38, #8F3F27);
+            border-radius: 4px;
+            opacity: 0.3;
+            transition: width 0.5s ease;
+        }
+
+        .recommendations {
+            background: #FFF8EF;
+            border-radius: 12px;
+            padding: 30px;
+            border: 2px solid #E2CBB8;
+            margin-bottom: 30px;
+        }
+
+        .recommendations h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2F4A3D;
+            margin: 0 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .recommendations ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .recommendations li {
+            padding: 12px 0 12px 32px;
+            border-bottom: 1px solid #E2CBB8;
+            position: relative;
+            color: #555;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .recommendations li:last-child {
+            border-bottom: none;
+        }
+
+        .recommendations li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            top: 6px;
+            color: #B85C38;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        .step {
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 28px;
+            }
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn-primary,
+            .btn-secondary {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Pásalo por Arcilla</h1>
+            <p class="subtitle">Analiza tu output de IA con el método C.R.I.T.E.R.I.O.</p>
+        </header>
+
+        <!-- Step: Upload -->
+        <div id="step-upload" class="card step">
+            <div class="upload-area" onclick="document.getElementById('file-input').click()">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#B85C38" stroke-width="2" style="margin: 0 auto 15px; display: block;">
+                    <path d="M24 4v20m10-10L24 4m0 0L14 14"></path>
+                    <path d="M8 28c-2.2 0-4 1.8-4 4v8c0 2.2 1.8 4 4 4h32c2.2 0 4-1.8 4-4v-8c0-2.2-1.8-4-4-4"></path>
+                </svg>
+                <h3>Sube tu archivo</h3>
+                <p>O arrastra aquí: TXT, MD, PDF, DOC, DOCX, XLS, XLSX</p>
+                <p class="note">Máx. 5 MB | Sin datos sensibles</p>
+            </div>
+            <input type="file" id="file-input" accept=".txt,.md,.pdf,.doc,.docx,.xls,.xlsx" onchange="handleFileSelect(event)">
+            <div id="upload-error" class="error hidden"></div>
+        </div>
+
+        <!-- Step: Form -->
+        <div id="step-form" class="card step hidden">
+            <h2 style="font-size: 24px; font-weight: 600; color: #2F4A3D; margin: 0 0 30px;">Cuéntanos de tu proyecto</h2>
+
+            <div class="form-group">
+                <label for="name">Nombre</label>
+                <input type="text" id="name" placeholder="Tu nombre">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="tu@email.com">
+            </div>
+
+            <div class="form-group">
+                <label for="projectType">Tipo de contenido</label>
+                <select id="projectType">
+                    <option value="content">Contenido editorial</option>
+                    <option value="prompt">Optimización de prompts</option>
+                    <option value="report">Informe o análisis</option>
+                    <option value="email">Email o copia</option>
+                    <option value="other">Otro</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Descripción (opcional)</label>
+                <textarea id="description" placeholder="Cuéntanos qué buscas mejorar..."></textarea>
+            </div>
+
+            <div id="form-error" class="error hidden"></div>
+
+            <div class="button-group">
+                <button class="btn-secondary" onclick="goToStep('upload')">Cambiar archivo</button>
+                <button class="btn-primary" id="analyze-btn" onclick="handleAnalyze()">Analizar con C.R.I.T.E.R.I.O.</button>
+            </div>
+        </div>
+
+        <!-- Step: Analyzing -->
+        <div id="step-analyzing" class="card step hidden loading">
+            <div class="spinner"></div>
+            <h2 style="font-size: 24px; font-weight: 600; color: #2F4A3D; margin: 0 0 10px;">Moldeando tu análisis...</h2>
+            <p style="color: #666; margin: 0;">Estamos revisando tu contenido con el método C.R.I.T.E.R.I.O.</p>
+        </div>
+
+        <!-- Step: Results -->
+        <div id="step-results" class="step hidden">
+            <!-- Summary -->
+            <div class="card">
+                <div class="summary">
+                    <div>
+                        <h2>Tu nivel de madurez en IA</h2>
+                        <div class="score-big" id="result-score">68</div>
+                        <div class="level" id="result-level">Pieza funcional</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill" style="width: 68%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scores Grid -->
+            <div class="results-grid" id="scores-grid"></div>
+
+            <!-- Recommendations -->
+            <div class="recommendations">
+                <h2>⭐ Recomendaciones clave</h2>
+                <ul id="recommendations-list"></ul>
+            </div>
+
+            <!-- Actions -->
+            <div class="button-group" style="margin-bottom: 30px;">
+                <button class="btn-primary" onclick="downloadReport()" style="flex: 1;">⬇ Descargar informe</button>
+                <button class="btn-secondary" onclick="resetApp()" style="flex: 1;">Analizar otro archivo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentFile = null;
+        let fileContent = '';
+        let analysisData = null;
+
+        function handleFileSelect(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            if (file.size > 5 * 1024 * 1024) {
+                showError('upload-error', 'El archivo no debe superar 5 MB');
+                return;
+            }
+
+            const allowedTypes = ['text/plain', 'text/markdown'];
+            if (!allowedTypes.includes(file.type) && !file.type.includes('pdf') && !file.type.includes('word') && !file.type.includes('excel')) {
+                showError('upload-error', 'Formato no permitido. Usa: TXT, MD, PDF, DOC, DOCX, XLS o XLSX');
+                return;
+            }
+
+            currentFile = file;
+            clearError('upload-error');
+
+            if (file.type === 'text/plain' || file.type === 'text/markdown') {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    fileContent = e.target.result;
+                    goToStep('form');
+                };
+                reader.readAsText(file);
+            } else {
+                fileContent = `[Archivo: ${file.name}]\nTipo: ${file.type}\nTamaño: ${(file.size / 1024).toFixed(2)} KB`;
+                goToStep('form');
+            }
+        }
+
+        function goToStep(step) {
+            document.querySelectorAll('[id^="step-"]').forEach(el => {
+                el.classList.add('hidden');
+            });
+            document.getElementById(`step-${step}`).classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function handleAnalyze() {
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+
+            if (!name || !email) {
+                showError('form-error', 'Por favor completa nombre y email');
+                return;
+            }
+
+            clearError('form-error');
+            goToStep('analyzing');
+
+            // Simulate analysis - in production this would call Claude API
+            setTimeout(() => {
+                analysisData = generateMockAnalysis(name, email);
+                displayResults(analysisData);
+                goToStep('results');
+            }, 2000);
+        }
+
+        function generateMockAnalysis(name, email) {
+            const baseScore = Math.floor(Math.random() * 40) + 40;
+            return {
+                name: name,
+                email: email,
+                total: baseScore,
+                level: baseScore < 25 ? 'Arcilla en bruto' : 
+                       baseScore < 50 ? 'Primer molde' : 
+                       baseScore < 70 ? 'Pieza funcional' : 
+                       baseScore < 85 ? 'Pieza afinada' : 'Pieza cocida',
+                scores: {
+                    'Claridad': Math.min(10, baseScore / 10),
+                    'Relevancia': Math.min(10, (baseScore + 5) / 10),
+                    'Información': Math.min(10, (baseScore - 5) / 10),
+                    'Tono': Math.min(10, (baseScore + 3) / 10),
+                    'Estructura': Math.min(10, baseScore / 10),
+                    'Riesgos': Math.min(10, (baseScore - 8) / 10),
+                    'Iteración': Math.min(10, (baseScore + 2) / 10),
+                    'Optimización': Math.min(10, baseScore / 10)
+                },
+                recommendations: [
+                    'Mejorar la verificación de datos y fuentes',
+                    'Aumentar claridad en secciones complejas',
+                    'Refinar el tono para audiencia específica',
+                    'Sistematizar el proceso en prompts reutilizables'
+                ]
+            };
+        }
+
+        function displayResults(data) {
+            document.getElementById('result-score').textContent = Math.round(data.total);
+            document.getElementById('result-level').textContent = data.level;
+            document.getElementById('progress-fill').style.width = data.total + '%';
+
+            // Display scores
+            const scoresHtml = Object.entries(data.scores).map(([label, score]) => {
+                const scoreInt = Math.round(score);
+                const color = scoreInt >= 8 ? '#4CAF50' : scoreInt >= 6 ? '#B85C38' : '#E67E22';
+                return `
+                    <div class="score-card">
+                        <div class="score-value" style="color: ${color};">${scoreInt}/10</div>
+                        <div class="score-label">${label}</div>
+                        <p class="score-desc">${getScoreDescription(label)}</p>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('scores-grid').innerHTML = scoresHtml;
+
+            // Display recommendations
+            const recsHtml = data.recommendations.map(rec => `<li>${rec}</li>`).join('');
+            document.getElementById('recommendations-list').innerHTML = recsHtml;
+        }
+
+        function getScoreDescription(label) {
+            const descriptions = {
+                'Claridad': '¿Se entiende bien?',
+                'Relevancia': '¿Es pertinente?',
+                'Información': '¿Verificable?',
+                'Tono': '¿Suena humano?',
+                'Estructura': '¿Bien organizado?',
+                'Riesgos': '¿Hay problemas?',
+                'Iteración': '¿Mejora esperada?',
+                'Optimización': '¿Sistema reutilizable?'
+            };
+            return descriptions[label] || '';
+        }
+
+        function downloadReport() {
+            const html = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Informe C.R.I.T.E.R.I.O.</title>
+                    <style>
+                        body { font-family: 'Georgia', serif; background: #FFF8EF; margin: 0; padding: 40px; }
+                        .container { max-width: 900px; margin: 0 auto; background: white; padding: 40px; border-radius: 8px; }
+                        h1 { color: #8F3F27; border-bottom: 3px solid #B85C38; padding-bottom: 15px; }
+                        .header { text-align: center; margin-bottom: 40px; }
+                        .score-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin: 30px 0; }
+                        .score-card { background: #FFF8EF; border: 2px solid #E2CBB8; padding: 15px; border-radius: 6px; }
+                        .letter { font-weight: bold; color: #B85C38; font-size: 24px; }
+                        .score { font-size: 32px; color: #8F3F27; font-weight: bold; }
+                        .recomendations { background: #FFF8EF; padding: 20px; margin: 20px 0; border-left: 4px solid #B85C38; }
+                    </style>
+                </head>
+                <body>
+                    <div class="container">
+                        <div class="header">
+                            <h1>Informe C.R.I.T.E.R.I.O.</h1>
+                            <p>Análisis de Arcilla Inteligente</p>
+                            <p><strong>${analysisData.name}</strong> | ${new Date().toLocaleDateString('es-ES')}</p>
+                        </div>
+                        <div class="score-grid">
+                            ${Object.entries(analysisData.scores).map(([label, score]) => `
+                                <div class="score-card">
+                                    <div class="letter">${label.substring(0, 1)}</div>
+                                    <div class="score">${Math.round(score)}/10</div>
+                                    <div style="color: #666; font-size: 12px;">${label}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <h2 style="color: #8F3F27; border-top: 2px solid #E2CBB8; padding-top: 20px;">Nivel de madurez</h2>
+                        <p style="font-size: 20px; color: #B85C38;"><strong>${Math.round(analysisData.total)}/100</strong> - ${analysisData.level}</p>
+                        <div class="recomendations">
+                            <h3 style="color: #8F3F27;">Recomendaciones clave</h3>
+                            <ul>
+                                ${analysisData.recommendations.map(r => `<li>${r}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <p style="color: #999; font-size: 12px; margin-top: 40px;">Informe generado por Arcilla Inteligente | IA generativa moldeada con criterio humano</p>
+                    </div>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob([html], { type: 'text/html' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `informe-criterio-${analysisData.name}.html`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function resetApp() {
+            currentFile = null;
+            fileContent = '';
+            analysisData = null;
+            document.getElementById('file-input').value = '';
+            document.getElementById('name').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('projectType').value = 'content';
+            document.getElementById('description').value = '';
+            goToStep('upload');
+        }
+
+        function showError(elementId, message) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.classList.remove('hidden');
+        }
+
+        function clearError(elementId) {
+            const el = document.getElementById(elementId);
+            el.classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
